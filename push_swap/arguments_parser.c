@@ -6,7 +6,7 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 19:44:50 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/26 22:36:10 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 13:42:34 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,6 +52,8 @@ int	parse_arguments(int argc, char **argv, t_stack **stack, int i)
 	size = 0;
 	while (i < argc)
 	{
+		if (is_blank(argv[i]))
+			return (print_error("Invalid input", 0));
 		tok = ft_split(argv[i++], ' ');
 		if (!tok)
 			return (0);

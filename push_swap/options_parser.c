@@ -6,13 +6,13 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/26 19:20:09 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/12/02 11:50:59 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 13:40:02 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
-static int	is_blank(const char *s)
+int	is_blank(const char *s)
 {
 	while (*s == ' ' || (*s >= 9 && *s <= 13))
 		s++;
@@ -24,7 +24,9 @@ int	parse_options(int argc, char **argv, t_config *config, int *i)
 	*i = 1;
 	config->bench = 0;
 	config->strategy = ADAPTIVE;
-	if (is_blank(argv[1]))
+	if (is_blank(argv[1]) && argc > 2)
+		return (print_error("Invalid input", 0));
+	else if (is_blank(argv[1]))
 		exit(0);
 	while (*i < argc && argv[*i][0] == '-' && argv[*i][1] == '-')
 	{

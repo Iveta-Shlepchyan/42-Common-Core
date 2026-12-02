@@ -6,7 +6,7 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 12:33:46 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/12/02 11:48:34 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 13:41:33 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,6 +63,7 @@ int		parse_options(int argc, char **argv, t_config *config, int *i);
 int		parse_arguments(int argc, char **argv, t_stack **stack_a, int i);
 int		parse_number(char *str, int *result);
 int		is_duplicate(t_stack *stack, int value);
+int		is_blank(const char *s);
 
 // Stack basic operations
 int		add_back(t_stack **stack, t_stack **last, int value);
