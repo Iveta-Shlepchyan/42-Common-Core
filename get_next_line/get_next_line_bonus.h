@@ -6,7 +6,7 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 19:52:09 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/19 20:10:41 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:39:29 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ typedef struct s_stash
 char	*get_next_line(int fd);
 char	*stash_join(char *stash, char *buffer, size_t *cap, size_t *len);
 char	*copy_till(char *s, int nl);
-int	check_line_end(char *str);
+int		check_line_end(char *str);
 size_t	ft_strlen(const char *s);
 
 #endif

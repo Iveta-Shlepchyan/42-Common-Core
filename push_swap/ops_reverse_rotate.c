@@ -6,7 +6,7 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 17:28:56 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/26 22:41:16 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:50:30 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,8 @@ void	rra(t_stack **a, t_config *config)
 		return ;
 	reverse_rotate(a);
 	config->ops[RRA]++;
-	ft_putstr_fd("rra\n", 1);
+	if (!config->checker)
+		ft_putstr_fd("rra\n", 1);
 }
 
 void	rrb(t_stack **b, t_config *config)
@@ -27,7 +28,8 @@ void	rrb(t_stack **b, t_config *config)
 		return ;
 	reverse_rotate(b);
 	config->ops[RRB]++;
-	ft_putstr_fd("rrb\n", 1);
+	if (!config->checker)
+		ft_putstr_fd("rrb\n", 1);
 }
 
 void	rrr(t_stack **a, t_stack **b, t_config *config)
@@ -37,5 +39,6 @@ void	rrr(t_stack **a, t_stack **b, t_config *config)
 	reverse_rotate(a);
 	reverse_rotate(b);
 	config->ops[RRR]++;
-	ft_putstr_fd("rrr\n", 1);
+	if (!config->checker)
+		ft_putstr_fd("rrr\n", 1);
 }

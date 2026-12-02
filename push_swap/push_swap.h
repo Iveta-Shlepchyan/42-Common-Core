@@ -6,7 +6,7 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 12:33:46 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/26 22:42:26 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 11:48:34 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,7 @@ typedef struct s_config
 	double	disorder;
 	int		ops[OP_COUNT];
 	int		size;
+	int		checker;
 }	t_config;
 
 typedef enum e_strategy

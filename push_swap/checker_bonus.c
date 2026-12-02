@@ -3,14 +3,42 @@
 /*                                                        :::      ::::::::   */
 /*   checker_bonus.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/27 19:21:21 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/27 21:22:49 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/02 12:19:02 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "checker_bonus.h"
+
+static int	do_op(char *op, t_stack **a, t_stack **b,
+		t_config *config)
+{
+	if (!ft_strncmp(op, "sa", 3))
+		return (sa(a, config), 1);
+	else if (!ft_strncmp(op, "sb", 3))
+		return (sb(b, config), 1);
+	else if (!ft_strncmp(op, "ss", 3))
+		return (ss(a, b, config), 1);
+	else if (!ft_strncmp(op, "pa", 3))
+		return (pa(a, b, config), 1);
+	else if (!ft_strncmp(op, "pb", 3))
+		return (pb(a, b, config), 1);
+	else if (!ft_strncmp(op, "ra", 3))
+		return (ra(a, config), 1);
+	else if (!ft_strncmp(op, "rb", 3))
+		return (rb(b, config), 1);
+	else if (!ft_strncmp(op, "rr", 3))
+		return (rr(a, b, config), 1);
+	else if (!ft_strncmp(op, "rra", 4))
+		return (rra(a, config), 1);
+	else if (!ft_strncmp(op, "rrb", 4))
+		return (rrb(b, config), 1);
+	else if (!ft_strncmp(op, "rrr", 4))
+		return (rrr(a, b, config), 1);
+	return (print_error("Invalid operation", 0));
+}
 
 int	do_operation(char *op, t_stack **a, t_stack **b,
 		t_config *config)
@@ -20,31 +48,7 @@ int	do_operation(char *op, t_stack **a, t_stack **b,
 	len = ft_strlen(op);
 	if (len > 0 && op[len - 1] == '\n')
 		op[len - 1] = '\0';
-	if (!ft_strncmp(op, "sa", 3))
-		sa(a, config);
-	else if (!ft_strncmp(op, "sb", 3))
-		sb(b, config);
-	else if (!ft_strncmp(op, "ss", 3))
-		ss(a, b, config);
-	else if (!ft_strncmp(op, "pa", 3))
-		pa(a, b, config);
-	else if (!ft_strncmp(op, "pb", 3))
-		pb(a, b, config);
-	else if (!ft_strncmp(op, "ra", 3))
-		ra(a, config);
-	else if (!ft_strncmp(op, "rb", 3))
-		rb(b, config);
-	else if (!ft_strncmp(op, "rr", 3))
-		rr(a, b, config);
-	else if (!ft_strncmp(op, "rra", 4))
-		rra(a, config);
-	else if (!ft_strncmp(op, "rrb", 4))
-		rrb(b, config);
-	else if (!ft_strncmp(op, "rrr", 4))
-		rrr(a, b, config);
-	else
-		return (0);
-	return (1);
+	return (do_op(op, a, b, config));
 }
 
 int	print_error(const char *debug_info, int debug_mode)
@@ -55,31 +59,40 @@ int	print_error(const char *debug_info, int debug_mode)
 	return (0);
 }
 
+static int	parse_ops(t_stack **a, t_stack **b,
+		t_config *config)
+{
+	char		*curr_op;
+
+	curr_op = get_next_line(0);
+	while (curr_op)
+	{
+		if (!do_operation(curr_op, a, b, config))
+			return (free(curr_op), free_stack(*a),
+				free_stack(*b), 0);
+		free(curr_op);
+		curr_op = get_next_line(0);
+	}
+	return (1);
+}
+
 int	main(int argc, char **argv)
 {
 	t_config	config;
 	t_stack		*stack_a;
 	t_stack		*stack_b;
-	char		*curr_op;
 
 	if (argc < 2)
 		return (0);
 	stack_a = NULL;
 	stack_b = NULL;
 	ft_bzero(&config, sizeof(config));
-	config.size = parse_arguments(argc, argv, &stack_a, 0);
-	ft_printf("PARSED SIZE: %d\n", config.size);
+	config.checker = 1;
+	config.size = parse_arguments(argc, argv, &stack_a, 1);
 	if (!config.size)
 		return (free_stack(stack_a), 1);
-	curr_op = get_next_line(0);
-	while (curr_op)
-	{
-		if (!do_operation(curr_op, &stack_a, &stack_b, &config))
-			return (free(curr_op), free_stack(stack_a),
-				free_stack(stack_b), 1);
-		free(curr_op);
-		curr_op = get_next_line(0);
-	}
+	if (!parse_ops(&stack_a, &stack_b, &config))
+		return (1);
 	if (!stack_b && is_sorted(stack_a))
 		ft_putstr_fd("OK\n", 1);
 	else
