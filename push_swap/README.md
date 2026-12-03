@@ -1,101 +1,61 @@
-*This project has been created as part of the 42 curriculum by ishlepch.*
+*This project has been created as part of the 42 curriculum by ahailu, ishlepch.*
 
-# ft_printf
+# push_swap
 
 ## Description
 
-The goal of this project was to recode the printf() function to learn about variadic functions (functions that receive a variable number of arguments) and gain a better understanding of how one of the most commonly used C functions works.
+`push_swap` sorts a list of unique integers using two stacks and a limited set of moves. The numbers start in stack A in the order they were given, and stack B starts empty. The program prints the moves needed to leave A in ascending order, with the smallest number on top and B empty.
 
-I used functions from my previously implemented libft library. To handle variadic arguments, I used the <stdarg.h> header, which provides va_list and the macros va_start, va_arg, and va_end.
-
-Ft_printf will be added to my libft library so I can use it in future projects within the 42 curriculum.
-
-All code in this repository follows the 42 Norm.
-
-### Supported Conversions
-
-| Conversion | Description |
-|---|---|
-| `%c` | Prints a single character. |
-| `%s` | Prints a string. |
-| `%p` | Prints a pointer address in hexadecimal format. |
-| `%d` | Prints a signed decimal number. |
-| `%i` | Prints an integer in base 10. |
-| `%u` | Prints an unsigned decimal number. |
-| `%x` | Prints a number in lowercase hexadecimal format. |
-| `%X` | Prints a number in uppercase hexadecimal format. |
-| `%%` | Prints a percent sign. |
-
-### Flags and Formatting
-
-The implementation also supports the following formatting options:
-
-| Flag / Option | Description |
-|---|---|
-| `-` | Left-aligns the output within the field width. |
-| `0` | Pads numeric output with zeros. |
-| `.` | Sets the precision. |
-| Width | Sets the minimum field width. |
-| `#` | Adds the `0x` or `0X` prefix for nonzero hexadecimal values. |
-| `+` | Forces a sign (`+` or `-`) for signed decimal numbers. |
-| Space (` `) | Prints a leading space for nonnegative signed decimal numbers when no sign is shown. |
-
-## Requirements
-
-- A C compiler, such as `cc`, GCC, or Clang.
-The project uses standard headers such as `<stdarg.h>` and relies on functions from `libft`.
+The challenge is to choose a short sequence of moves. We compare three approaches and use the amount of disorder in the input to decide which one to run by default.
 
 ## Instructions
 
-### Compile the library
+Run `make` in the project directory to build Libft and the `push_swap` executable.
 
-Run the following commands from the root of the repository:
-
-```bash
-make        # Compile the library and generate libftprintf.a
-make bonus  # Build using the bonus target
-make clean  # Remove object files
-make fclean # Remove object files and the library
-make re     # Rebuild everything from scratch
+```sh
+make
+./push_swap 12 -5 7
+./push_swap "12 -5 7"
+./push_swap --bench 8 3 10 -2 4 6
 ```
 
-### Usage
+Put options before the numbers. You can pass numbers as separate arguments or in a quoted, space-separated list. Use `--simple`, `--medium`, or `--complex` to choose a strategy, or `--adaptive` to select the default explicitly.
 
-Include the header in your C file:
+The program prints one move per line to stdout. For an unsorted input, `--bench` writes the initial disorder, strategy, total move count, and count for each operation to stderr. Duplicate values, malformed integers, and values outside the `int` range are rejected.
 
-```c
-#include "ft_printf.h"
+To verify the result with the 42 checker, give it the same numbers and pipe in the moves:
+
+```sh
+make bonus
+./push_swap 8 3 10 -2 4 6 | ./checker_linux 8 3 10 -2 4 6
 ```
 
-For example:
+The checker should print `OK`. Use `make clean` to remove object files, `make fclean` to also remove the executable and library, or `make re` to rebuild.
 
-```c
-#include "ft_printf.h"
+## Algorithms
 
-int main(void)
-{
-    ft_printf("%s, said Deep Thought, with infinite majesty and calm.", "Forty-two");
-    return (0);
-}
-```
+We count disorder before making any moves. A pair is out of order if the earlier value is larger than the later one. Disorder is the number of out-of-order pairs divided by the total number of pairs. For example, in `12 -5 7`, two out of three pairs are out of order, so the disorder is 66.67%.
 
-Compile the file with the ft_printf library and run the program:
+| Strategy | How it works |
+| --- | --- |
+| **Simple** | Take the top of A and rotate B by the shorter route to insert the value into its position in circular descending order. After moving all values to B, align its maximum at the top and push the values back to A. Each insertion can take a linear number of rotations, so the move bound is O(n²). |
+| **Medium** | Give each value a rank and use a sliding window of nearby ranks to move values to B. Rotate lower ranks toward the bottom, then return the largest remaining rank first. Grouping nearby ranks reduces moves in practice. The implementation uses 2, 5, or 11 chunks depending on the input size. An O(n√n) worst-case move bound for this version still needs to be established. |
+| **Complex** | Run binary LSD radix sort on the ranks. For each bit, push zeros to B, rotate ones in A, then return the zeros. Both groups keep their relative order. There are O(log n) bits and at most O(n) moves per bit, for O(n log n) moves. |
 
-```bash
-cc filename.c libftprintf.a && ./a.out
-```
+Adaptive uses Simple below 20% disorder, Medium from 20% up to 50%, and Complex at 50% or above. The thresholds follow the subject. Simple gives us an insertion baseline for low disorder, Medium groups nearby ranks in the middle range, and radix gives a predictable move count for high disorder. All strategies share a small sort for up to five numbers. The linked stacks use O(n) storage.
+
+## Contributions
+
+We worked together by building two versions, comparing their behavior, and choosing the code for our shared submission.
+
+- **ishlepch** developed the implementation we chose as our base and tested both versions.
+- **ahailu** developed the comparison version, reviewed and benchmarked the shared implementation, and prepared the submission README.
 
 ## Resources
 
-- Linux manual pages (`man`).
-- [Stack Overflow](https://stackoverflow.com/).
-- [W3Schools — C](https://www.w3schools.com/c/).
-- [GeeksforGeeks — Variadic Functions in C](https://www.geeksforgeeks.org/c/variadic-functions-in-c/).
-- [paulo-santana/ft_printf_tester](https://github.com/paulo-santana/ft_printf_tester).
-- [Tripouille/printfTester](https://github.com/Tripouille/printfTester).
+- The 42 `push_swap` v1.2 subject defines the allowed moves, strategy requirements, and benchmarks.
+- For pointers and the linked stack representation, see [W3Schools C Pointers](https://www.w3schools.com/c/c_pointers.php) and [C Structures](https://www.w3schools.com/c/c_structs.php).
+- For a worked example of stable bit or digit passes, see [NIST’s radix sort reference](https://xlinux.nist.gov/dads/HTML/radixsort.html).
+- For style checks, see [42 Norminette](https://github.com/42School/norminette).
 
-The library was tested using personal tests and the testers listed above.
-
-## AI Usage
-
-AI was used as a learning tool during development. Specifically, it was used to clarify concepts and suggest possible improvements to code readability and efficiency, particularly during times at school when there were no peers available to ask for help.
+We used AI to understand pointers, linked lists, and sorting techniques. It also helped with the comparison implementation, code review, testing, and documentation.

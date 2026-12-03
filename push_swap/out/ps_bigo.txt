@@ -1,0 +1,7 @@
+  empirical Big O  (worst case over disorder, log-log fit, n≥20)
+  algorithm   exponent         class      R²
+  ------------------------------------------
+  adaptive       1.522        O(n√n)  0.9874
+  complex        1.159    O(n log n)  0.9987
+  medium         1.352        O(n√n)  0.9979
+  simple         1.764         O(n²)  0.9983
