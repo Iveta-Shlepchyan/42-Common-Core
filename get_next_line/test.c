@@ -1,47 +1,54 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   test.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/11 17:44:08 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/11 17:44:20 by ishlepch         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
-
-
-#include <fcntl.h>   // For open() and O_RDONLY
-#include <unistd.h>  // For close()
-#include <stdio.h>   // For printf()
-#include <stdlib.h>  // For free()
+#include <unistd.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 #include "get_next_line.h"
 
-int main(void)
+int	main(void)
 {
-    int     fd;
-    char    *line;
+	int		fd[2];
+	char	*line;
 
-    // 1. Open the file in read-only mode to get the fd
-    fd = open("test.txt", O_RDONLY);
-    
-    // 2. Check if opening the file failed
-    if (fd < 0)
-    {
-        perror("Error opening file");
-        return (1);
-    }
+	if (pipe(fd) == -1)
+		return (1);
 
-    // 3. Pass the fd to get_next_line until EOF (returns NULL)
-    while ((line = get_next_line(fd)) != NULL)
-    {
-        printf("%s", line);
-        free(line); // Free the allocated line
-    }
+	/* Only 4 bytes available, BUFFER_SIZE is 10 */
+	write(fd[1], "abc\n", 4);
 
-    // 4. Close the file descriptor
-    close(fd);
-    return (0);
+	line = get_next_line(fd[0]);
+	if (!line || strcmp(line, "abc\n") != 0)
+	{
+		printf("FAIL: first read\n");
+		free(line);
+		return (1);
+	}
+	printf("PASS: short read (4 bytes instead of 10)\n");
+	free(line);
+
+	/* Write another line after the first call */
+	write(fd[1], "de\n", 3);
+	close(fd[1]);
+
+	line = get_next_line(fd[0]);
+	if (!line || strcmp(line, "de\n") != 0)
+	{
+		printf("FAIL: second read\n");
+		free(line);
+		close(fd[0]);
+		return (1);
+	}
+	printf("PASS: reading after a short read\n");
+	free(line);
+
+	line = get_next_line(fd[0]);
+	if (line)
+	{
+		printf("FAIL: expected NULL at EOF\n");
+		free(line);
+		close(fd[0]);
+		return (1);
+	}
+	printf("PASS: EOF\n");
+	close(fd[0]);
+	return (0);
 }
-
