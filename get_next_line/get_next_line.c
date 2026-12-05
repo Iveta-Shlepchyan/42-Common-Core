@@ -6,7 +6,7 @@
 /*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 20:41:56 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/12/05 15:02:34 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/05 21:39:16 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ char	*get_next_line(int fd)
 	size_t			nl;
 	ssize_t			bytes_read;
 
-	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
+	if (fd < 0 || BUFFER_SIZE <= 0)
 		return (free_all(&st));
 	nl = line_len(&st, 0);
 	bytes_read = 1;
