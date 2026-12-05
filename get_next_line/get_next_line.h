@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.h                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 20:42:47 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/19 19:48:14 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/05 14:40:31 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,11 +20,16 @@
 #  define BUFFER_SIZE 4096
 # endif
 
-char	*get_next_line(int fd);
+typedef struct s_stash
+{
+	char	*data;
+	size_t	len;
+	size_t	cap;
+}	t_stash;
 
-char	*stash_join(char *stash, char *buffer, size_t *cap, size_t *len);
-char	*copy_till(char *s, int nl);
-int		check_line_end(char *str);
-size_t	ft_strlen(const char *s);
+char	*get_next_line(int fd);
+size_t	line_len(t_stash *st, size_t from);
+int		grow_stash(t_stash *st, size_t extra);
+void	move_bytes(char *dst, const char *src, size_t n);
 
 #endif

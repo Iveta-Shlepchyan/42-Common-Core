@@ -23,14 +23,6 @@ char *get_next_line(int fd);
 
 ## Instructions
 
-### Requirements
-
-- A C compiler, such as `cc`, GCC or Clang.
-- Standard C libraries, including `<stdlib.h>` and `<unistd.h>`.
-- A valid file descriptor to read from.
-
-### Compilation
-
 Compile the mandatory part together with your own `main.c`:
 
 ```bash
@@ -45,17 +37,9 @@ cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 \
 get_next_line_bonus.c get_next_line_utils_bonus.c main.c -o gnl_bonus
 ```
 
-If `BUFFER_SIZE` is not specified during compilation, the header uses `42` as the default value.
+If `BUFFER_SIZE` is not specified during compilation, the header uses `4096` as the default value.
 
-### Usage
-
-Include the header in your C file:
-
-```c
-#include "get_next_line.h"
-```
-
-For example:
+### Usage Example
 
 ```c
 #include <fcntl.h>
@@ -83,94 +67,42 @@ int main(void)
 }
 ```
 
-The returned line is dynamically allocated, so the caller is responsible for freeing it after use.
-
 ## Algorithm
 
-### Overview
-
-The main challenge of this project is that `read()` does not read data according to line boundaries. It reads a fixed number of bytes (`BUFFER_SIZE`), which means a single read can contain part of a line, exactly one line, or several lines.
-
-To handle this,**static stash** was used to keep the data that has been read but not yet returned. This allows the function to preserve the remaining content between calls.
-
-### Step by Step
-
-1. **Persistent storage (the stash).**
-
-   A static `char *stash` stores the data that has been read but has not yet been returned. Since it is static, its content is preserved between function calls.
-
-2. **Check the stash first.**
-
-   Before performing another read, the function checks whether the stash already contains a newline. If it does, there is no need to read more data, and the next line can be extracted directly.
-
-3. **Read loop.**
-
-   If there is no complete line in the stash, the function reads `BUFFER_SIZE` bytes into a temporary buffer. The buffer is null-terminated and its contents are appended to the stash.
-
-   The loop continues until a newline is found in the newly read data or `read()` reaches the end of the file.
-
-4. **Extract the line.**
-
-   `copy_till` allocates and returns a copy of the stash, stopping at the first newline and including it when present.
-
-   If the file ends without a trailing newline, the remaining content is returned as the last line.
-
-5. **Clean the stash.**
-
-   After extracting the line, `clean_stash` moves the remaining content (everything after the returned newline) to the beginning of the stash.
-
-   This ensures that the next call starts with the correct leftover data instead of reading it again.
-
-6. **End of file and errors.**
-
-   When `read()` returns 0 and the stash is empty, or when an error occurs during reading or memory allocation, the stash is freed and set to `NULL`. The function then returns `NULL`.
-
-### Technical Choices and Justification
-
-**Growing stash with tracked length and capacity.**
-
-Instead of allocating a new string every time data is appended, dynamically growing stash was used with a tracked length (`len`) and capacity (`cap`).
-
-When the stash becomes full, its capacity is doubled to make room for more data.
-
-This approach has two main advantages:
-
-- Appending data is amortized O(1) per byte, since reallocations do not happen on every read.
-- The current length is already available, so there is no need to repeatedly calculate it using `ft_strlen()`.
-
-Repeatedly measuring or joining the entire stash after every read could lead to quadratic complexity, especially when reading a very long line with a small `BUFFER_SIZE`.
-
-**Searching for newlines only in the newly read buffer.**
-
-The function checks for a newline in the newly read buffer rather than scanning the entire stash after every read.
-
-Since the buffer contains at most `BUFFER_SIZE` bytes, this avoids unnecessary repeated scans of previously stored data. The stash is checked at the beginning of each call to handle any leftover newline.
-
-
-One trade-off is that `clean_stash` shifts the remaining bytes to the beginning of the stash after extracting a line. This requires copying the leftover content, but keeps the implementation simple and avoids maintaining additional pointers.
-
-### Bonus: Multiple File Descriptors
-
-The bonus part extends the function to handle multiple file descriptors simultaneously.
-
-Instead of using a single static stash, I used a single static array of structures:
+`read()` ignores line boundaries: one call can return part of a line, one line, or several lines. A static **stash** keeps the data that was read but not yet returned.
 
 ```c
 typedef struct s_stash
 {
-    char    *str;
-    size_t  cap;
-    size_t  len;
-}   t_stash;
+	char	*data;
+	size_t	len;
+	size_t	cap;
+}	t_stash;
 ```
 
-Each element stores the stash, capacity and length associated with one file descriptor.
+On each call:
 
-The array is indexed using the file descriptor, so each descriptor has its own independent storage. This allows calls to `get_next_line()` to be alternated between different files without mixing their contents.
+1. **Look for a newline** in the stash. If one is there, no read is needed.
+2. **Read loop.** Otherwise, make room for `BUFFER_SIZE` more bytes (`grow_stash`), read straight into the stash, and search only the newly read bytes for a newline. Repeat until a newline is found or `read()` returns 0.
+3. **Extract the line.** `extract_line` copies the line (up to and including `\n`, or the rest of the stash at EOF) into a new string, then shifts the leftover bytes to the start of the stash.
+4. **Clean up.** When the stash becomes empty, or on EOF or error, `free_all` frees it and resets `data`, `len` and `cap` together.
 
-The array is zero-initialized, meaning every file descriptor starts with an empty stash. Memory is allocated when needed.
+### Technical choices
 
-File descriptors outside the valid range (`0 <= fd < OPEN_MAX`) are rejected.
+- **Reading directly into the stash.** There is no temporary buffer, so there is nothing extra to free on error paths.
+- **Tracked `len` and `cap`.** The capacity doubles when full, so appending is amortized O(1) per byte and no `ft_strlen` is needed. Reallocating on every read would be quadratic on very long lines with a small `BUFFER_SIZE`.
+- **Scan only new bytes.** Each byte is searched once, not again after every read.
+- **Trade-off:** shifting the leftover bytes after each line costs a copy, but it keeps the code simple.
+
+### Bonus: multiple file descriptors
+
+The static stash becomes an array of `t_stash`, indexed by file descriptor:
+
+```c
+static t_stash	st[FD_MAX];
+```
+
+Each descriptor has its own independent stash, so calls can alternate between files. The array is zero-initialized, so memory is only allocated when a descriptor has buffered data. Descriptors outside `0 <= fd < FD_MAX` are rejected (`FD_MAX` defaults to `1024`).
 
 ## Resources
 - [Tripouille gnlTester](https://github.com/Tripouille/gnlTester),

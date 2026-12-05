@@ -3,94 +3,66 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/20 20:41:56 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/12/05 11:37:48 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/05 15:02:34 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-static char	*fail(char **stash, size_t *len, char *buffer)
+static char	*free_all(t_stash *st)
 {
-	free(buffer);
-	free(*stash);
-	*stash = NULL;
-	*len = 0;
+	free(st->data);
+	st->data = NULL;
+	st->len = 0;
+	st->cap = 0;
 	return (NULL);
 }
 
-static void	clean_stash(char *s, size_t *len)
-{
-	size_t	i;
-	size_t	j;
-
-	i = 0;
-	while (s[i] && s[i] != '\n')
-		i++;
-	if (s[i] == '\n')
-		i++;
-	j = 0;
-	while (s[i])
-		s[j++] = s[i++];
-	s[j] = '\0';
-	*len = j;
-}
-
-static char	*extract_line(char **stash, size_t *len, char *buffer, int nl)
+static char	*extract_line(t_stash *st, size_t n)
 {
 	char	*line;
 
-	line = copy_till(*stash, nl);
+	line = malloc(n + 1);
 	if (!line)
-		return (fail(stash, len, buffer));
-	if (nl)
-		clean_stash(*stash, len);
-	else
-	{
-		free(*stash);
-		*stash = NULL;
-		*len = 0;
-	}
-	free(buffer);
+		return (free_all(st));
+	move_bytes(line, st->data, n);
+	line[n] = '\0';
+	st->len -= n;
+	move_bytes(st->data, st->data + n, st->len);
+	st->data[st->len] = '\0';
+	if (!st->len)
+		free_all(st);
 	return (line);
-}
-
-static char	*get_buffer(int fd)
-{
-	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
-		return (NULL);
-	return (malloc(BUFFER_SIZE + 1));
 }
 
 char	*get_next_line(int fd)
 {
-	char			*buffer;
+	static t_stash	st;
+	size_t			nl;
 	ssize_t			bytes_read;
-	static char		*stash;
-	static size_t	cap;
-	static size_t	len;
 
-	buffer = get_buffer(fd);
-	if (!buffer)
-		return (fail(&stash, &len, NULL));
-	if (check_line_end(stash))
-		return (extract_line(&stash, &len, buffer, 1));
-	bytes_read = read(fd, buffer, BUFFER_SIZE);
-	while (bytes_read > 0)
+	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
+		return (free_all(&st));
+	nl = line_len(&st, 0);
+	bytes_read = 1;
+	while (!nl && bytes_read > 0)
 	{
-		buffer[bytes_read] = '\0';
-		stash = stash_join(stash, buffer, &cap, &len);
-		if (!stash)
-			return (fail(&stash, &len, buffer));
-		if (check_line_end(buffer))
-			return (extract_line(&stash, &len, buffer, 1));
-		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (!grow_stash(&st, BUFFER_SIZE))
+			return (free_all(&st));
+		bytes_read = read(fd, st.data + st.len, BUFFER_SIZE);
+		if (bytes_read < 0)
+			return (free_all(&st));
+		st.len += bytes_read;
+		nl = line_len(&st, st.len - bytes_read);
 	}
-	if (bytes_read == 0 && stash && stash[0])
-		return (extract_line(&stash, &len, buffer, 0));
-	return (fail(&stash, &len, buffer));
+	if (!st.len)
+		return (free_all(&st));
+	if (nl)
+		return (extract_line(&st, nl));
+	return (extract_line(&st, st.len));
 }
 
 // char *get_next_line(int fd)

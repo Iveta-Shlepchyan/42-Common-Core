@@ -3,99 +3,56 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_utils_bonus.c                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
+/*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 19:55:24 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/19 20:04:27 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/05 15:09:54 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line_bonus.h"
 
-size_t	ft_strlen(const char *s)
+void	move_bytes(char *dst, const char *src, size_t n)
 {
 	size_t	i;
 
 	i = 0;
-	while (s[i])
+	while (i < n)
+	{
+		dst[i] = src[i];
 		i++;
-	return (i);
+	}
 }
 
-int	check_line_end(char *str)
+size_t	line_len(t_stash *st, size_t start)
 {
-	if (!str)
+	while (start < st->len)
+	{
+		if (st->data[start] == '\n')
+			return (start + 1);
+		start++;
+	}
+	return (0);
+}
+
+int	grow_stash(t_stash *st, size_t extra)
+{
+	char	*new_data;
+	size_t	cap;
+
+	if (st->data && st->cap >= st->len + extra + 1)
+		return (1);
+	cap = st->cap;
+	if (!cap)
+		cap = 32;
+	while (cap < st->len + extra + 1)
+		cap *= 2;
+	new_data = malloc(cap);
+	if (!new_data)
 		return (0);
-	while (*str && *str != '\n')
-		str++;
-	return (*str == '\n');
-}
-
-static char	*grow_stash(char *stash, size_t *cap, size_t len, size_t add)
-{
-	char	*new_s;
-	size_t	i;
-
-	if (!*cap)
-		*cap = 32;
-	while (*cap < len + add + 1)
-		*cap *= 2;
-	new_s = malloc(*cap);
-	if (!new_s)
-	{
-		free(stash);
-		return (NULL);
-	}
-	i = 0;
-	while (i < len)
-	{
-		new_s[i] = stash[i];
-		i++;
-	}
-	free(stash);
-	return (new_s);
-}
-
-char	*stash_join(char *stash, char *buffer, size_t *cap, size_t *len)
-{
-	size_t	len_buf;
-	size_t	i;
-
-	len_buf = ft_strlen(buffer);
-	if (!stash || *cap < *len + len_buf + 1)
-		stash = grow_stash(stash, cap, *len, len_buf);
-	if (!stash)
-		return (NULL);
-	i = 0;
-	while (buffer[i])
-	{
-		stash[*len + i] = buffer[i];
-		i++;
-	}
-	*len += len_buf;
-	stash[*len] = '\0';
-	return (stash);
-}
-
-char	*copy_till(char *s, int nl)
-{
-	size_t	i;
-	char	*new_s;
-
-	i = 0;
-	while (s[i] && s[i] != '\n')
-		i++;
-	new_s = malloc(i + 1 + nl);
-	if (!new_s)
-		return (NULL);
-	i = 0;
-	while (s[i] && s[i] != '\n')
-	{
-		new_s[i] = s[i];
-		i++;
-	}
-	if (nl)
-		new_s[i++] = '\n';
-	new_s[i] = '\0';
-	return (new_s);
+	move_bytes(new_data, st->data, st->len);
+	free(st->data);
+	st->data = new_data;
+	st->cap = cap;
+	return (1);
 }
