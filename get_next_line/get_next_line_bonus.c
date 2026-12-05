@@ -6,7 +6,7 @@
 /*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 19:55:04 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/11/19 20:09:54 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/05 12:03:08 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,8 @@ static char	*extract_line(char **stash, size_t *len, char *buffer, int nl)
 	char	*line;
 
 	line = copy_till(*stash, nl);
+	if (!line)
+		return (fail(stash, len, buffer));
 	if (nl)
 		clean_stash(*stash, len);
 	else
@@ -70,7 +72,7 @@ char	*get_next_line(int fd)
 
 	buffer = get_buffer(fd);
 	if (!buffer)
-		return (NULL);
+		return (fail(&st[fd].str, &st[fd].len, NULL));
 	if (check_line_end(st[fd].str))
 		return (extract_line(&st[fd].str, &st[fd].len, buffer, 1));
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
