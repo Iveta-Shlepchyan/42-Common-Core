@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_bonus.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 19:55:04 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/12/05 21:41:27 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/06 05:07:31 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ char	*get_next_line(int fd)
 	ssize_t			bytes_read;
 
 	if (fd < 0 || fd >= FD_MAX || BUFFER_SIZE <= 0)
-		return (free_all(&st[fd]));
+		return (NULL);
 	nl = line_len(&st[fd], 0);
 	bytes_read = 1;
 	while (!nl && bytes_read > 0)

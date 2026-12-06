@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_bonus.h                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: ishlepch <ishlepch@student.42.fr>          +#+  +:+       +#+        */
+/*   By: ishlepch <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/19 19:52:09 by ishlepch          #+#    #+#             */
-/*   Updated: 2026/12/05 15:15:09 by ishlepch         ###   ########.fr       */
+/*   Updated: 2026/12/06 05:38:07 by ishlepch         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 # include <unistd.h>
 
 # ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 4096
+#  define BUFFER_SIZE 42
 # endif
 
 # ifndef FD_MAX
