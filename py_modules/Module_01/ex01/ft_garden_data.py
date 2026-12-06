@@ -1,22 +1,22 @@
 class Plant:
-    def __init__(self, name: str, height: int, age: int) -> None:
+    def __init__(self, name: str, height: float, age: int) -> None:
         self.name = name
         self.height = height
         self.age = age
 
-    def show(self) -> str:
-        return (
+    def show(self) -> None:
+        print(
             f"{self.name.capitalize()}: {self.height}cm, "
             f"{self.age} days old"
         )
 
 
 if __name__ == "__main__":
-    rose: Plant = Plant("Rose", 25, 30)
-    tulip: Plant = Plant("Tulip", 80, 45)
-    cactus: Plant = Plant("Cactus", 15, 120)
+    rose: Plant = Plant("Rose", 25.0, 30)
+    tulip: Plant = Plant("Tulip", 80.0, 45)
+    cactus: Plant = Plant("Cactus", 15.0, 120)
 
     print("=== Garden Plant Registry ===")
-    print(rose.show())
-    print(tulip.show())
-    print(cactus.show())
+    rose.show()
+    tulip.show()
+    cactus.show()
