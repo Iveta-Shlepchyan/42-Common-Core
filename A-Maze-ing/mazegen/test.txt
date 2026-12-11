@@ -1,0 +1,43 @@
+
+python3 -m venv .build_venv
+source .build_venv/bin/activate
+pip install --upgrade pip build
+python -m build
+cp dist/mazegen-*.whl .
+
+pip install --force-reinstall ./mazegen-*.whl
+python -c "
+import mazegen
+from mazegen import MazeGenerator
+
+assert mazegen.__doc__ and 'MazeGenerator' in mazegen.__doc__, 'Missing package docstring!'
+
+def make(seed):
+    g = MazeGenerator(width=20, height=15, entry=(0, 0), exit=(19, 14),
+                      perfect=True, seed=seed)
+    g.generate()
+    return g
+
+g1, g2, g3 = make(42), make(42), make(99)
+
+assert g1.grid == g2.grid, 'Same seed produced different mazes!'
+assert g1.grid != g3.grid, 'Different seeds produced identical mazes!'
+
+assert len(g1.grid) == 15 and len(g1.grid[0]) == 20, 'Grid dimensions mismatch!'
+assert isinstance(g1.solution, str) and len(g1.solution) > 0
+assert set(g1.solution).issubset({'N', 'E', 'S', 'W'})
+
+coords = g1.solve()
+assert coords[0] == (0, 0) and coords[-1] == (19, 14), 'solve() endpoints invalid!'
+assert len(coords) == len(g1.solution) + 1, 'Coordinate count / move string mismatch!'
+
+print(f'All checks passed! Path length: {len(g1.solution)} moves ({len(coords)} cells).')
+"
+deactivate
+rm -rf .build_venv dist *.egg-info
+
+
+BTWW 
+You must provide in your Git repository all needed elements to build the package. This
+will be asked during the evaluation: in a virtualenv or equivalent, install the needed tools
+and build your package again from your sources.
