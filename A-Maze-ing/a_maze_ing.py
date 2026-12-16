@@ -2,18 +2,26 @@ import sys
 
 from config_parser import parse_config
 from mazegen import MazeGenerator as Maze
-from maze_decoder import decoder
-
+from maze_decoder import decoder, animate_generation, animate_path, pacman_wander
 
 def clear_screen() -> None:
-    print("\033[2J\033[H", end="", flush=True)
+    print("\033[2J\033[3J\033[H", end="", flush=True)
 
-
-def regenerate(maze: Maze, output_file: str) -> None:
+def regenerate(maze: Maze, output_file: str, color: int,
+               animate: bool) -> None:
     maze.reset()
-    maze.generate()
+    if animate:
+        maze.on_step = animate_generation(maze, color)
+        print("\033[?25l", end="")
+    try:
+        maze.generate()
+    finally:
+        maze.on_step = None
+        if animate:
+            print("\033[?25h", end="")
     maze.solve()
     maze.save_output_file(output_file)
+    clear_screen()
 
 
 def main() -> None:
@@ -23,6 +31,7 @@ def main() -> None:
     err = False
     gen = True
     color = 0
+    animate = True
 
     if len(sys.argv) < 2:
         print("\033[31m[Error]\033[0m Missing configuration file.")
@@ -61,17 +70,23 @@ def main() -> None:
         print("2. show / hide the shortest path")
         print("3. rotate maze colors")
         print("4. toggle perfect/imperfect and regenerate "
-              "\033[31m(maze is now {})\033[31m)\033[0m".format(
+              "\033[31m(maze is now {}\033[31m)\033[0m".format(
                   "\033[32mperfect" if maze.perfect
                   else "\033[33mimperfect"))
-        print("5. quit")
-        a = input("Choice?(1-5) ")
+        print("5. turn {} the animation".format(
+            "\033[33moff\033[0m" if animate else "\033[32mon\033[0m"))
+        print("6. quit")
+        print("7. let Pac-Man wander in the maze")
+        a = input("Choice?(1-7) ")
+        clear_screen()
         if a == "1":
             gen = True
-            clear_screen()
-            regenerate(maze, output_file)
+            solver = False
+            regenerate(maze, output_file, color, animate)
         elif a == "2":
-            clear_screen()
+            if not solver and animate:
+                animate_path(maze, color)
+                clear_screen()
             solver = not solver
         elif a == "3":
             clear_screen()
@@ -79,14 +94,18 @@ def main() -> None:
         elif a == "4":
             maze.perfect = not maze.perfect
             gen = True
-            clear_screen()
-            regenerate(maze, output_file)
+            solver = False
+            regenerate(maze, output_file, color, animate)
         elif a == "5":
-            clear_screen()
+            animate = not animate
+        elif a == "6":
             game = False
-        else:
+        elif a == "7":
+            pacman_wander(maze, color)
             clear_screen()
+        else:
             err = True
+
 
 
 if __name__ == "__main__":
