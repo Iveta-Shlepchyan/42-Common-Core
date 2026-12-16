@@ -27,9 +27,9 @@ clean:
 	rm -rf __pycache__ */__pycache__ .mypy_cache .pytest_cache build dist *.egg-info
 
 lint:
-	"$(FLAKE8)" .
+	"$(FLAKE8)" --exclude="$(VENV)" .
 	"$(MYPY)" --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs .
 
 lint-strict:
-	"$(FLAKE8)" .
+	"$(FLAKE8)" --exclude="$(VENV)" .
 	"$(MYPY)" --strict .

@@ -1,6 +1,6 @@
 # MIT License
 
-Copyright (c) 2026  Cristian Mastromattei Leggeri, Iveta Shlepchyan
+Copyright (c) 2026  cmastrom, ishlepch
 
 Permission is hereby granted, free of charge, to any person obtaining a
 copy of this software and associated documentation files (the

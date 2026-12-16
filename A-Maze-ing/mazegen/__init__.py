@@ -6,17 +6,17 @@ Instantiate `MazeGenerator`, optionally pass custom parameters such as
 grid size, entry/exit coordinates, `perfect` mode, or `seed`,
 and generate a maze:
 
-	from mazegen import MazeGenerator
+    from mazegen import MazeGenerator
 
-	gen = MazeGenerator(
-		width=20,
-		height=15,
-		entry=(0, 0),
-		exit=(19, 14),
-		perfect=True,
-		seed=42,
-	)
-	gen.generate()
+    gen = MazeGenerator(
+        width=20,
+        height=15,
+        entry=(0, 0),
+        exit=(19, 14),
+        perfect=True,
+        seed=42,
+    )
+    gen.generate()
 
 Accessing structure and solution
 --------------------------------

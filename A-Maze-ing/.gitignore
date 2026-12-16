@@ -1,0 +1,38 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Build & packaging artifacts (nota: non ignora *.whl / *.tar.gz alla radice richiesti dal subject)
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Type checking, linting & testing caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Generated maze outputs (escludi il default se non vuoi committarlo)
+maze.txt
+
+# subject file
+maze_analyzer.py

@@ -2,13 +2,25 @@ import sys
 
 from config_parser import parse_config
 from mazegen import MazeGenerator as Maze
-from maze_decoder import decoder, animate_generation, animate_path, pacman_wander
+from maze_decoder import (
+    decoder, animate_generation,
+    animate_path, pacman_wander,
+)
+
 
 def clear_screen() -> None:
+    """
+    This function is used to clear the terminal window.
+    """
     print("\033[2J\033[3J\033[H", end="", flush=True)
+
 
 def regenerate(maze: Maze, output_file: str, color: int,
                animate: bool) -> None:
+    """
+    Resets, regenerates, solves, and saves a new maze.
+    Optionally animates the generation process if toggle is on.
+    """
     maze.reset()
     if animate:
         maze.on_step = animate_generation(maze, color)
@@ -25,6 +37,11 @@ def regenerate(maze: Maze, output_file: str, color: int,
 
 
 def main() -> None:
+    """
+    This is the main, which handles all the startup generation functions,
+    and then it enters the main "game" loop where it
+    takes care for all the commands from terminal.
+    """
     clear_screen()
     game = True
     solver = False
@@ -47,7 +64,7 @@ def main() -> None:
         entry=cfg["ENTRY"],
         exit=cfg["EXIT"],
         perfect=cfg["PERFECT"],
-        seed=cfg["SEED"],
+        seed=cfg.get("SEED"),
     )
     maze.generate()
     maze.solve()
@@ -75,8 +92,8 @@ def main() -> None:
                   else "\033[33mimperfect"))
         print("5. turn {} the animation".format(
             "\033[33moff\033[0m" if animate else "\033[32mon\033[0m"))
-        print("6. quit")
-        print("7. let Pac-Man wander in the maze")
+        print("6. let Pac-Man wander in the maze")
+        print("7. quit")
         a = input("Choice?(1-7) ")
         clear_screen()
         if a == "1":
@@ -99,13 +116,12 @@ def main() -> None:
         elif a == "5":
             animate = not animate
         elif a == "6":
-            game = False
-        elif a == "7":
             pacman_wander(maze, color)
+        elif a == "7":
+            game = False
             clear_screen()
         else:
             err = True
-
 
 
 if __name__ == "__main__":
@@ -114,9 +130,12 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, EOFError):
         print("\n\033[33m[Exit]\033[0m Program interrupted by user. Goodbye!")
         sys.exit(0)
-    except FileNotFoundError:
-        print(f"\033[31m[Error]\033[0m Config file '{sys.argv[1]}' "
-              "not found.", file=sys.stderr)
+    except FileNotFoundError as err:
+        print(f"\033[31m[Error]\033[0m {err}", file=sys.stderr)
+        sys.exit(1)
+    except MemoryError:
+        print("\033[31m[Error]\033[0m Not enough memory to generate "
+              "this maze; reduce WIDTH and HEIGHT.", file=sys.stderr)
         sys.exit(1)
     except (OSError, ValueError) as err:
         print(f"\033[31m[Error]\033[0m {err}", file=sys.stderr)

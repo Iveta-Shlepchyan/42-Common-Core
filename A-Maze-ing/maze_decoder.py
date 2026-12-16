@@ -1,11 +1,21 @@
 from mazegen import MazeGenerator as Maze
 from typing import Callable, Optional
 import time
+import random
+import shutil
 
-def decoder(maze: MazeGenerator, solved: bool, color: int,
+
+def decoder(maze: Maze, solved: bool, color: int,
             upto: Optional[int] = None,
             pacman: Optional[tuple[int, int]] = None,
             eaten: Optional[set[tuple[int, int]]] = None) -> None:
+    """
+    This function is used to decode the maze and
+    print it in the terminal with different colors.
+    It also handles the toggle feature for
+    showing or not showing the shortest path,
+    and pacman printing.
+    """
     grid = maze.grid
 
     colors = [("\033[94m", "\033[33m"), ("\033[91m", "\033[36m"),
@@ -90,12 +100,15 @@ def decoder(maze: MazeGenerator, solved: bool, color: int,
             print(mid)
             print(bot)
 
+
 def animate_generation(maze: Maze, color: int,
-                  delay: float = 0.015) -> Callable[[], None]:
+                       delay: float = 0.015) -> Callable[[], None]:
+    """Return a callback that redraws the maze during generation."""
     every = max(1, (maze.width * maze.height) // 150)
     counter = 0
 
     def step() -> None:
+        """Redraw the maze every few calls."""
         nonlocal counter
         counter += 1
         if counter % every:
@@ -105,6 +118,7 @@ def animate_generation(maze: Maze, color: int,
         time.sleep(delay)
 
     return step
+
 
 def animate_path(maze: Maze, color: int, delay: float = 0.03) -> None:
     """Draw the shortest path progressively, from entry to exit."""
@@ -120,20 +134,30 @@ def animate_path(maze: Maze, color: int, delay: float = 0.03) -> None:
         print("\033[?25h", end="")
 
 
-
-
-import random
-import shutil
-
 MOVES = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
 
-def pacman_wander(maze: MazeGenerator, color: int,
+def _needed_size(maze: Maze) -> tuple[int, int]:
+    """Return the (columns, lines) the terminal needs for Pac-Man."""
+    return 4 * maze.width + 2, 2 * maze.height + 2
+
+
+def _fits(maze: Maze) -> bool:
+    """Tell whether the terminal is big enough for the maze."""
+    cols, lines = _needed_size(maze)
+    size = shutil.get_terminal_size()
+    return size.columns >= cols and size.lines >= lines
+
+
+def pacman_wander(maze: Maze, color: int,
                   delay: float = 0.08) -> None:
     """Let Pac-Man walk randomly and eat pac-gums. Ctrl-C stops it."""
-    if maze.height + 2 > shutil.get_terminal_size().lines:
-        print("\033[33m[Info]\033[0m Terminal too small for Pac-Man.")
+    cols, lines = _needed_size(maze)
+    if not _fits(maze):
+        size = shutil.get_terminal_size()
+        print("\033[33m[Info]\033[0m Terminal too small for Pac-Man: "
+              f"need {cols}x{lines}, have {size.columns}x{size.lines}.")
         return
 
     grid = maze.grid
@@ -142,7 +166,7 @@ def pacman_wander(maze: MazeGenerator, color: int,
     x, y = maze.width // 2, maze.height // 2
     eaten = {(x, y)}
     last = ""
-    rng = random.Random()           # display only, not the maze seed
+    rng = random.Random()
 
     print("\033[?25l", end="")
     try:
